@@ -113,10 +113,128 @@ body.sticky-bottom-footer {
   color: var(--global-text-color-light);
 }
 
+.post-header {
+  margin-bottom: 1.75rem;
+}
+
+.post-title {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+.post-header .desc {
+  color: var(--global-text-color-light);
+  font-size: 1.05rem;
+}
+
+.research-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 2.25rem;
+}
+
+.research-card {
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 10px;
+  background: var(--global-card-bg-color);
+  overflow: hidden;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.research-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+.research-card-icon {
+  min-height: 78px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.8rem 1.1rem;
+  border-bottom: 1px solid var(--global-divider-color);
+  background:
+    linear-gradient(135deg, rgba(47, 111, 115, 0.12), rgba(118, 174, 177, 0.03)),
+    var(--global-card-bg-color);
+  color: var(--global-theme-color);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.4rem;
+  line-height: 1;
+  opacity: 0.92;
+}
+
+.research-card-body {
+  flex: 1;
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.research-card h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.research-card p {
+  margin-bottom: 0.8rem;
+  color: var(--global-text-color-light);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.research-card .research-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.86rem;
+}
+
+.research-links a {
+  font-weight: 600;
+}
+
+.work-list {
+  display: grid;
+  border-top: 1px solid var(--global-divider-color);
+}
+
+.work-list a {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--global-divider-color);
+  color: var(--global-text-color);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.work-list a::after {
+  content: "  \2192";
+  float: right;
+  color: var(--global-theme-color);
+}
+
+.work-list a:hover {
+  color: var(--global-theme-color);
+}
+
 @media (min-width: 992px) {
   .post,
   .page {
-    max-width: 800px;
+    max-width: 940px;
+  }
+}
+
+@media (max-width: 767px) {
+  .research-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .research-card {
+    min-height: 0;
   }
 }
 
