@@ -2,7 +2,7 @@
 layout: page
 permalink: /teaching/
 title: Teaching and Supervision
-description: teaching and thesis supervision
+description: Teaching and thesis supervision
 nav: true
 nav_order: 4
 calendar: false
