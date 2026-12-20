@@ -11,7 +11,7 @@ ninja.data = [{
     },
   },{id: "nav-publications",
           title: "Publications",
-          description: "journal and conference papers",
+          description: "Papers and preprints with animated schematics",
           section: "Navigation",
           handler: () => {
             window.location.href = "/publications/";

@@ -282,33 +282,7 @@
 <h2 id="research">Research</h2>
 
 <section class="featured-paper">
-  <div class="paper-art" role="img" aria-label="Sonar reaches the target directly and via longer paths reflected from the surface and seabed.">
-    <svg viewbox="0 0 480 174" role="presentation">
-      <defs>
-        <lineargradient id="depth" x2="0" y2="1">
-          <stop stop-color="#21666d"></stop>
-          <stop offset="1" stop-color="#092532"></stop>
-        </lineargradient>
-      </defs>
-      <rect width="480" height="174" fill="url(#depth)"></rect>
-      <path d="M0 26H480" stroke="#90d5d4"></path>
-      <path d="M0 153Q125 141 240 151T480 149V174H0Z" fill="#315058"></path>
-      <g fill="none" stroke-width="2">
-        <path class="echo" pathlength="1" d="M48 98L228 26L432 108" stroke="#88ede2"></path>
-        <path class="echo" pathlength="1" d="M48 98L256 152L432 108" stroke="#88ede2"></path>
-        <path class="echo direct" pathlength="1" d="M48 98L432 108" stroke="#ffcb82"></path>
-      </g>
-      <circle cx="48" cy="98" r="6" fill="white"></circle>
-      <circle cx="432" cy="108" r="6" fill="#ffcb82"></circle>
-      <g fill="white" font-size="12" text-anchor="middle">
-        <text x="228" y="18">Surface reflection</text>
-        <text x="240" y="94">Direct path</text>
-        <text x="256" y="168">Bottom reflection</text>
-        <text x="48" y="122">Sonar</text>
-        <text x="432" y="91">Target</text>
-      </g>
-    </svg>
-  </div>
+  <div class="paper-scene" data-scene="echo"></div>
   <div class="featured-paper-content">
     <p class="paper-kicker">Featured preprint · 2026</p>
     <h3><a href="https://arxiv.org/abs/2608.20206" rel="external nofollow noopener" target="_blank">A Computationally Efficient Likelihood Approximation for Target Tracking in Time-Varying Multipath Channels</a></h3>
@@ -352,17 +326,20 @@
 
 <div class="publication-list">
   <article class="publication-item">
+    <div class="paper-scene" data-scene="channel"></div>
     <p class="publication-year">2026 · IEEE FUSION</p>
     <h3><a href="https://doi.org/10.23919/FUSION67272.2026.11726709" rel="external nofollow noopener" target="_blank">Tracking Time-Varying Multipath Channels for Active Sonar Applications</a></h3>
     <p>Ashwani Koul, Gustaf Hendeby, and Isaac Skog</p>
     <p class="research-links"><a href="https://doi.org/10.23919/FUSION67272.2026.11726709" rel="external nofollow noopener" target="_blank">IEEE</a><a href="https://arxiv.org/abs/2602.15555" rel="external nofollow noopener" target="_blank">arXiv</a></p>
   </article>
   <article class="publication-item">
+    <div class="paper-scene" data-scene="range"></div>
     <p class="publication-year">2025 · OCEANS</p>
     <h3><a href="https://ieeexplore.ieee.org/document/11245005" rel="external nofollow noopener" target="_blank">Performance Analysis of Communication Signals for Localization in Underwater Sensor Networks</a></h3>
     <p>Ashwani Koul, Gustaf Hendeby, and Isaac Skog</p>
   </article>
   <article class="publication-item">
+    <div class="paper-scene" data-scene="clock"></div>
     <p class="publication-year">2025 · IEEE FUSION</p>
     <h3><a href="https://ieeexplore.ieee.org/document/11124126" rel="external nofollow noopener" target="_blank">Long-Term Evolution-Based Time Synchronization in Distributed Sensor Networks</a></h3>
     <p>G. H. William Nordström, Magnus Malmström, Niclas Granström, Patrik Hedström, Ashwani Koul, and Gustaf Hendeby</p>
@@ -370,6 +347,9 @@
 </div>
 
 <p class="more-research"><a href="/publications/">View all publications <span aria-hidden="true">→</span></a><a href="/cv/">Curriculum vitae <span aria-hidden="true">→</span></a></p>
+
+<script defer src="/assets/js/paper-scenes.js"></script>
+
 </div>
 
     <!-- News -->
