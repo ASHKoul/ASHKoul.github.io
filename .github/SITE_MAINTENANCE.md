@@ -1,8 +1,14 @@
 # Maintaining Ashwani Koul’s academic website
 
-The Codex task **Maintain Ashwani’s academic website** runs on the configured device every Monday at 09:00 Europe/Berlin. It needs Codex running, network access and a GitHub login with push access. This file records the procedure. The scheduler lives in Codex. To restore it, create a weekly task with the following instruction.
+## Cloud schedule
 
-> Follow this guide on the latest main branch of ASHKoul/ASHKoul.github.io. Check for verified new publications, publication upgrades and public academic updates. Generate a distinct accessible animation for each new paper. Run all checks, push verified edits to main, confirm the live pages and report sources, changes and uncertainties. Leave ambiguous items unchanged.
+[Update publications](https://github.com/ASHKoul/ASHKoul.github.io/actions/workflows/publications.yml) runs on GitHub-hosted Ubuntu every Monday at 09:17 Europe/Berlin. Use Run workflow on main for an immediate check. No local computer, Codex session, personal token or paid inference service is required. GitHub may delay runs or disable public repository schedules after 60 days without repository activity. Re-enable the workflow from Actions if that happens.
+
+The workflow runs _scripts/sync_papers.py against the LiU profile and Crossref ORCID records, checks arXiv metadata for LiU preprints, and publishes matching records from 2026 onward. It promotes exact matches, retains open links, and uses title keywords to select and parameterize a schematic. A generic signal animation is the fallback. No generated preview is experimental data. News, teaching, service, changed titles without matching identifiers and bespoke technical animations require editorial review. The separate device-based Codex task can still cover those when online.
+
+Only _data/papers.json is committed. A changed record triggers the reusable deploy workflow with the new commit SHA because pushes using the built-in GitHub token do not normally start other push workflows. Unchanged runs skip deployment. Inspect the Actions summary and logs for missing metadata or failed checks. If deployment failed after the commit, manually run Deploy site on main. Keep Actions enabled with repository contents write permission for this workflow. No branch protection bypass is required or attempted.
+
+## Editorial updates
 
 ## Before editing
 

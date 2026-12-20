@@ -6,6 +6,7 @@ on:
       - master
       - main
     paths:
+      - "_data/papers.json"
       - "assets/**"
       - "_sass/**"
       - "_plugins/**"
@@ -36,6 +37,7 @@ on:
       - master
       - main
     paths:
+      - "_data/papers.json"
       - "assets/**"
       - "_sass/**"
       - "_plugins/**"
@@ -62,6 +64,11 @@ on:
       - "!INSTALL.md"
       - "!README.md"
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
 
 permissions:
   contents: write
@@ -73,6 +80,8 @@ jobs:
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
       - name: Setup Ruby 💎
         uses: ruby/setup-ruby@v1
         with:
@@ -100,8 +109,16 @@ jobs:
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
-      - name: Deploy 🚀
+      - name: Check that the build still matches the branch
         if: github.event_name != 'pull_request'
+        id: current
+        run: |
+          git fetch origin "$GITHUB_REF_NAME"
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy 🚀
+        if: steps.current.outputs.deploy == 'true'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: _site

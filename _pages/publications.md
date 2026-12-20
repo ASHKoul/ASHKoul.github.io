@@ -9,7 +9,7 @@ nav_order: 2
 
 `*` denotes equal contribution.
 
-{% assign categories = "Preprints|Journal Papers|Conference Papers" | split: "|" %}
+{% assign categories = "Preprints|Journal Papers|Conference Papers|Theses" | split: "|" %}
 {% for category in categories %}
 {% assign papers = site.data.papers | where: "category", category %}
 {% if papers.size > 0 %}
