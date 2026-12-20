@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { frame, captions } = require("../assets/js/paper-scenes.js");
+const { frame, caption } = require("../assets/js/paper-scenes.js");
 const papers = require("../_data/papers.json");
 const scenes = new Set(),
   titles = new Set(),
@@ -8,9 +8,9 @@ const scenes = new Set(),
 assert(papers.length);
 for (const p of papers) {
   const key = p.scene;
-  assert(/^[a-z][a-z0-9-]*$/.test(key) && !scenes.has(key) && captions[key], key);
+  assert(/^[a-z][a-z0-9-]*$/.test(key) && !scenes.has(key) && caption(key), key);
   scenes.add(key);
-  assert(["Preprints", "Journal Papers", "Conference Papers"].includes(p.category));
+  assert(["Preprints", "Journal Papers", "Conference Papers", "Theses"].includes(p.category));
   assert(p.authors && p.title && p.links.length && p.venue);
   assert(!/<(?!\/?(?:strong|sup)>)/i.test(p.authors));
   const title = p.title.toLowerCase().replace(/\W/g, "");

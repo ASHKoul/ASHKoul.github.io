@@ -11,6 +11,20 @@
     noise: "Reweighting suppresses spurious peaks around a weak source.",
     sparse: "A sparse estimate concentrates on a source in a 3D search grid.",
   };
+  const generated = {
+    track: "A sequence of underwater position estimates forms a target track.",
+    range: "Range measurements from three sensors constrain the source position.",
+    echo: "Direct and reflected paths reach a receiver at different times.",
+    clock: "Sensor timing offsets shrink against a shared reference.",
+    signal: "Illustrative signal propagation between a transmitter and receiver.",
+  };
+  function caption(key) {
+    return Object.hasOwn(captions, key)
+      ? captions[key]
+      : /^auto-(track|range|echo|clock|signal)-[a-f0-9]{8}$/.test(key)
+        ? generated[key.split("-")[1]]
+        : null;
+  }
   const teal = "#207252",
     gold = "#bf612a",
     dim = "#819791",
@@ -32,6 +46,46 @@
       dot(x, y, 9, gold, "none", 0.52);
       dot(x, y, 3, gold);
     };
+    if (key.startsWith("auto-")) {
+      const [, topic, hash] = key.split("-");
+      const phase = (parseInt(hash, 16) / 4294967296) * 2 * PI;
+      const y = (x) => 95 + 34 * sin(x / 86 + phase);
+      if (topic === "track") {
+        label(240, 23, "Underwater tracking");
+        path("M20 40 H460");
+        const end = 40 + 400 * t;
+        curve(y, teal, 40, end);
+        for (let x = 40; x <= end; x += 40) dot(x, y(x), 3, teal);
+        pulse(end, y(end));
+      } else if (topic === "range") {
+        const x = 232 + 22 * sin(phase);
+        for (const [a, b] of [
+          [169, 112],
+          [254, 56],
+          [304, 119],
+        ]) {
+          dot(a, b);
+          dot(a, b, t * hypot(x - a, 94 - b), teal, "none");
+        }
+        if (t > 0.92) pulse(x, 94);
+      } else if (topic === "clock") {
+        for (let i = 0; i < 3; i++) {
+          const offset = 30 * sin(i + phase) * (1 - t);
+          for (let x = 60; x <= 420; x += 60) path("M" + (x + offset) + " " + (40 + i * 52) + "v20", teal);
+        }
+      } else {
+        const h = 100 + 14 * sin(phase);
+        path("M30 33H450");
+        for (const mid of topic === "echo" ? [h, 33] : [h]) {
+          path("M48 " + h + "L240 " + mid + "L432 " + h, dim);
+          const u = Math.min(1, (t * 1.1 * 192) / hypot(192, h - mid));
+          pulse(48 + 384 * u, h + (mid - h) * (1 - Math.abs(2 * u - 1)));
+        }
+        label(67, 155, "Source");
+        label(409, 155, "Receiver");
+      }
+      return html;
+    }
     if (key === "echo" || key === "channel") {
       const surface = key === "channel" ? 36 + 17 * sin(2 * PI * t) : 30;
       curve((x) => surface + 2 * sin((x - 240) / 16), dim, 0, 480);
@@ -112,25 +166,25 @@
     return html;
   }
   if (typeof document === "undefined" && typeof module !== "undefined") {
-    module.exports = { frame, captions };
+    module.exports = { frame, caption };
     return;
   }
   document.querySelectorAll(".paper-scene").forEach((el) => {
     const key = el.dataset.scene;
-    if (!Object.hasOwn(captions, key)) return;
+    if (!caption(key)) return;
     el.innerHTML =
       '<svg viewBox="0 0 480 186" fill="none" role="img" aria-label="Schematic. ' +
-      captions[key] +
+      caption(key) +
       '"></svg><button type="button">' +
       "&#8635; Replay</button>";
     const [svg, button] = el.children;
     const details = el.nextElementSibling;
     button.setAttribute("aria-label", "Replay animation for " + details.querySelector("h3").textContent);
     if (!el.closest(".featured-paper")) {
-      const caption = document.createElement("p");
-      caption.className = "scene-caption";
-      caption.textContent = captions[key];
-      details.append(caption);
+      const description = document.createElement("p");
+      description.className = "scene-caption";
+      description.textContent = caption(key);
+      details.append(description);
     }
     let id;
     const draw = (t) => (svg.innerHTML = frame(key, t));
