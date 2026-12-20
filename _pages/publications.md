@@ -2,7 +2,7 @@
 layout: page
 permalink: /publications/
 title: Publications
-description: Papers and preprints with animated schematics
+description: Papers and preprints
 nav: true
 nav_order: 2
 ---

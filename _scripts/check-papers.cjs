@@ -22,6 +22,12 @@ for (const p of papers) {
   titles.add(title);
   for (const link of p.links) {
     assert.deepEqual(Object.keys(link).sort(), ["label", "url"]);
+    if (link.label === "GitHub") {
+      assert(["channel", "echo"].includes(key));
+      assert(link.url === "https://github.com/ASHKoul/Bcg_SLRT");
+      assert(p.links.indexOf(link) > 0 && p.links.filter((a) => a.label === "GitHub").length === 1);
+      continue;
+    }
     assert(/^[a-zA-Z0-9 -]{1,30}$/.test(link.label));
     assert(
       /^https:\/\/(?:doi\.org\/10\.\d{4,9}\/[a-z0-9._()-]+|arxiv\.org\/(?:abs|pdf)\/\d{4}\.\d{4,5}|ieeexplore\.ieee\.org\/document\/\d+|www\.isca-archive\.org\/[a-z0-9_]+\/[a-z0-9_]+\.html)$/i.test(

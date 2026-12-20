@@ -164,6 +164,7 @@ def sync(papers, candidates):
                 continue
             require(arxiv and any(a["url"]=="https://arxiv.org/abs/"+arxiv for a in previous["links"]))
             links.extend(a for a in previous["links"] if a not in links and a["url"]=="https://arxiv.org/pdf/"+arxiv)
+            links.extend(a for a in previous["links"] if a["label"]=="GitHub")
             result.remove(previous)
         else:
             require(all(SequenceMatcher(None,norm(title),norm(p["title"])).ratio()<.85 for p in result))
