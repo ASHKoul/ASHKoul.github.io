@@ -79,38 +79,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout 🛎️
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.revision || github.sha }}
       - name: Setup Ruby 💎
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973
         with:
           ruby-version: "3.3"
           bundler-cache: true
       - name: Setup Python 🐍
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.13"
           cache: "pip" # caching pip dependencies
-      - name: Update _config.yml ⚙️
-        uses: fjogeleit/yaml-update-action@main
-        with:
-          commitChange: false
-          valueFile: "_config.yml"
-          propertyPath: "giscus.repo"
-          value: ${{ github.repository }}
+      - name: Validate publication records and privacy checks
+        run: |
+          python3 -B _scripts/test_sync.py
+          node _scripts/check-papers.cjs
       - name: Install and Build 🔧
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
-          pip3 install --upgrade nbconvert
+          pip3 install nbconvert==7.18.0
           export JEKYLL_ENV=production
           bundle exec jekyll build
+          # Jekyll includes the scripts directory for compiled JavaScript.
+          rm -f _site/_scripts/{check-papers.cjs,sync_papers.py,test_sync.py,check_public.py}
       - name: Purge unused CSS 🧹
         run: |
-          npm install -g purgecss
+          npm install -g --ignore-scripts purgecss@9.1.0
           purgecss -c purgecss.config.js
+      - name: Screen final deployment files
+        run: python3 -B _scripts/check_public.py _site
       - name: Check that the build still matches the branch
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: current
         run: |
           git fetch origin "$GITHUB_REF_NAME"
@@ -119,6 +120,6 @@ jobs:
           fi
       - name: Deploy 🚀
         if: steps.current.outputs.deploy == 'true'
-        uses: JamesIves/github-pages-deploy-action@v4
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445
         with:
           folder: _site
