@@ -18,21 +18,21 @@ ninja.data = [{
           },
         },{id: "nav-academic-service",
           title: "Academic Service",
-          description: "reviewing and professional service",
+          description: "Reviewing and professional service",
           section: "Navigation",
           handler: () => {
             window.location.href = "/service/";
           },
         },{id: "nav-teaching-and-supervision",
           title: "Teaching and Supervision",
-          description: "teaching and thesis supervision",
+          description: "Teaching and thesis supervision",
           section: "Navigation",
           handler: () => {
             window.location.href = "/teaching/";
           },
         },{id: "nav-curriculum-vitae",
           title: "Curriculum Vitae",
-          description: "education, experience, projects, and awards",
+          description: "Education, experience, projects, and awards",
           section: "Navigation",
           handler: () => {
             window.location.href = "/cv/";
