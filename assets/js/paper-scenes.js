@@ -11,10 +11,10 @@
     noise: "Reweighting suppresses spurious peaks around a weak source.",
     sparse: "A sparse estimate concentrates on a source in a 3D search grid.",
   };
-  const teal = "#76e2d4",
-    gold = "#ffbf78",
-    dim = "#54818c",
-    white = "#e0f6ff";
+  const teal = "#207252",
+    gold = "#bf612a",
+    dim = "#819791",
+    white = "#233e34";
   const { sin, cos, exp, PI, hypot } = Math;
   function frame(key, t) {
     let html = "";
@@ -118,9 +118,16 @@
       '<svg viewBox="0 0 480 186" fill="none" role="img" aria-label="Schematic. ' +
       captions[key] +
       '"></svg><button type="button">' +
-      captions[key] +
-      "<span>↻ Replay</span></button>";
+      "&#8635; Replay</button>";
     const [svg, button] = el.children;
+    const details = el.nextElementSibling;
+    button.setAttribute("aria-label", "Replay animation for " + details.querySelector("h3").textContent);
+    if (!el.closest(".featured-paper")) {
+      const caption = document.createElement("p");
+      caption.className = "scene-caption";
+      caption.textContent = captions[key];
+      details.append(caption);
+    }
     let id;
     const draw = (t) => (svg.innerHTML = frame(key, t));
     function play() {

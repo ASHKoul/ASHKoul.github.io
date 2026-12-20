@@ -33,11 +33,13 @@ I am a PhD student at Linköping University, Sweden, working on target detection
 
 I am supervised by [Isaac Skog](https://www.kth.se/profile/skog?l=sv) at KTH and [Gustaf Hendeby](https://www.hendeby.se/) at Linköping University.
 
-## Research
+**Research focus** · Multipath tracking, underwater localization, sensor synchronization, and sparse estimation.
 
-<section class="featured-paper">
+## Selected research
+
+<section class="publication-item featured-paper">
   <div class="paper-scene" data-scene="echo"></div>
-  <div class="featured-paper-content">
+  <div class="paper-details">
     <p class="paper-kicker">Featured preprint · 2026</p>
     <h3><a href="https://arxiv.org/abs/2608.20206">A Computationally Efficient Likelihood Approximation for Target Tracking in Time-Varying Multipath Channels</a></h3>
     <p class="paper-authors"><strong>Ashwani Koul</strong>, Gustaf Hendeby, and Isaac Skog</p>
@@ -46,58 +48,32 @@ I am supervised by [Isaac Skog](https://www.kth.se/profile/skog?l=sv) at KTH and
   </div>
 </section>
 
-<h3 class="research-section-label">Research themes</h3>
-<div class="research-grid">
-  <article class="research-card">
-    <div class="research-card-icon" aria-hidden="true">01 / TRACKING</div>
-    <div class="research-card-body">
-      <h3>Active Sonar and Multipath Tracking</h3>
-      <p>Track-before-detect methods that preserve weak target evidence in time-varying underwater channels.</p>
-      <p class="research-links"><a href="https://arxiv.org/abs/2608.20206">Likelihood approximation</a><a href="https://doi.org/10.23919/FUSION67272.2026.11726709">Active sonar tracking</a></p>
-    </div>
-  </article>
-
-  <article class="research-card">
-    <div class="research-card-icon" aria-hidden="true">02 / LOCALIZATION</div>
-    <div class="research-card-body">
-      <h3>Underwater Localization and Synchronization</h3>
-      <p>Positioning and time synchronization for distributed sensor networks using communication signals.</p>
-      <p class="research-links"><a href="https://ieeexplore.ieee.org/document/11245005">OCEANS 2025</a><a href="https://ieeexplore.ieee.org/document/11124126">FUSION 2025</a></p>
-    </div>
-  </article>
-
-  <article class="research-card">
-    <div class="research-card-icon" aria-hidden="true">03 / ESTIMATION</div>
-    <div class="research-card-body">
-      <h3>Sparse Estimation and Source Localization</h3>
-      <p>High-resolution direction-of-arrival estimation and robust acoustic source localization at low SNR.</p>
-      <p class="research-links"><a href="https://doi.org/10.1016/j.dsp.2022.103388">Digital Signal Processing</a><a href="/publications/">Related work</a></p>
-    </div>
-  </article>
-</div>
-
-## Recent Publications
-
 <div class="publication-list">
   <article class="publication-item">
     <div class="paper-scene" data-scene="channel"></div>
-    <p class="publication-year">2026 · IEEE FUSION</p>
+  <div class="paper-details">
     <h3><a href="https://doi.org/10.23919/FUSION67272.2026.11726709">Tracking Time-Varying Multipath Channels for Active Sonar Applications</a></h3>
     <p>Ashwani Koul, Gustaf Hendeby, and Isaac Skog</p>
+    <p class="publication-year">2026 · IEEE FUSION</p>
     <p class="research-links"><a href="https://doi.org/10.23919/FUSION67272.2026.11726709">IEEE</a><a href="https://arxiv.org/abs/2602.15555">arXiv</a></p>
-  </article>
+  </div>
+</article>
   <article class="publication-item">
     <div class="paper-scene" data-scene="range"></div>
-    <p class="publication-year">2025 · OCEANS</p>
+  <div class="paper-details">
     <h3><a href="https://ieeexplore.ieee.org/document/11245005">Performance Analysis of Communication Signals for Localization in Underwater Sensor Networks</a></h3>
     <p>Ashwani Koul, Gustaf Hendeby, and Isaac Skog</p>
-  </article>
+    <p class="publication-year">2025 · OCEANS</p>
+  </div>
+</article>
   <article class="publication-item">
     <div class="paper-scene" data-scene="clock"></div>
-    <p class="publication-year">2025 · IEEE FUSION</p>
+  <div class="paper-details">
     <h3><a href="https://ieeexplore.ieee.org/document/11124126">Long-Term Evolution-Based Time Synchronization in Distributed Sensor Networks</a></h3>
     <p>G. H. William Nordström, Magnus Malmström, Niclas Granström, Patrik Hedström, Ashwani Koul, and Gustaf Hendeby</p>
-  </article>
+    <p class="publication-year">2025 · IEEE FUSION</p>
+  </div>
+</article>
 </div>
 
 <p class="more-research"><a href="/publications/">View all publications <span aria-hidden="true">→</span></a><a href="/cv/">Curriculum vitae <span aria-hidden="true">→</span></a></p>
