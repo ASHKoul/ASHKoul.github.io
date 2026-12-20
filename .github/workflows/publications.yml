@@ -55,3 +55,36 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       revision: ${{ needs.sync.outputs.revision }}
+
+  monthly-report:
+    needs: [sync, publish]
+    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Record the first publication check of the month
+        env:
+          SYNC_RESULT: ${{ needs.sync.result }}
+          DEPLOY_RESULT: ${{ needs.publish.result }}
+        run: |
+          report=.github/publication-status.txt
+          month=$(TZ=Europe/Berlin date +%Y-%m)
+          if grep -Fqx "Month: $month" "$report" 2>/dev/null; then
+            echo "Monthly report already recorded."
+            exit 0
+          fi
+          {
+            echo "Month: $month"
+            echo "First check (UTC): $(date -u +%FT%TZ)"
+            echo "Publication sync: $SYNC_RESULT"
+            echo "Site deployment: $DEPLOY_RESULT"
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > "$report"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$report"
+          git commit -m "Record monthly publication check for $month" -- "$report"
+          git push origin HEAD:main
