@@ -88,7 +88,7 @@
   {
     "scene": "speech",
     "category": "Conference Papers",
-    "title": "Underwater Speech Intelligibility Improvement Between Submarine and Surface Station in a Compressed Sensing Framework",
+    "title": "Underwater Speech Intelligibility Improvement Between Submarine to Surface Station in Compress Sensing Framework",
     "authors": "Gupta, A.<sup>*</sup>, <strong>Koul, A.</strong><sup>*</sup>, and Nathwani, K.",
     "venue": "International Conference for Advancement in Technology (ICONAT), 2022.",
     "links": [
@@ -101,7 +101,7 @@
   {
     "scene": "separation",
     "category": "Conference Papers",
-    "title": "Group Delay-Based Re-weighted Sparse Recovery Algorithms for Robust and High-Resolution Source Separation in a DOA Framework",
+    "title": "Group Delay Based Re-Weighted Sparse Recovery Algorithms for Robust and High-Resolution Source Separation in DOA Framework",
     "authors": "Ali, M.<sup>*</sup>, <strong>Koul, A.</strong><sup>*</sup>, and Nathwani, K.",
     "venue": "Interspeech, 2021.",
     "links": [
