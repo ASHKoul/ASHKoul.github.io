@@ -16,9 +16,9 @@
   </head>
 
   <!-- Body -->
-  <body class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}">
+  <body class="{% if site.navbar_fixed and page.url != '/' %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}">
     <!-- Header -->
-    {% include header.liquid %}
+    {% unless page.url == '/' %}{% include header.liquid %}{% endunless %}
 
     <!-- Content -->
     <div class="container mt-5" role="main">
@@ -47,16 +47,18 @@
       {% endif %}
     </div>
 
-    <a class="page-visit-badge" href="https://hits.sh/ashkoul.github.io/" aria-label="Page visit statistics">
-      <img
-        src="https://hits.sh/ashkoul.github.io.svg?label=page%20visits&color=2698ba&labelColor=1c1c1d"
-        alt="Page visits"
-        loading="lazy"
-      >
-    </a>
+    {% unless page.url == '/' %}
+      <a class="page-visit-badge" href="https://hits.sh/ashkoul.github.io/" aria-label="Page visit statistics">
+        <img
+          src="https://hits.sh/ashkoul.github.io.svg?label=page%20visits&color=2698ba&labelColor=1c1c1d"
+          alt="Page visits"
+          loading="lazy"
+        >
+      </a>
 
-    <!-- Footer -->
-    {% include footer.liquid %}
+      <!-- Footer -->
+      {% include footer.liquid %}
+    {% endunless %}
 
     <!-- JavaScripts -->
     {% include scripts.liquid %}

@@ -1,0 +1,19 @@
+{% assign item = include.paper %}
+<article class="publication-item">
+  <div class="paper-scene" data-scene="{{ item.scene | escape }}"></div>
+  <div class="paper-details">
+    {% if include.latest %}
+      <p class="paper-kicker">Latest research</p>
+    {% endif %}
+    <h3>
+      <a href="{{ item.links.first.url | escape }}">{{ item.title | escape }}</a>
+    </h3>
+    <p>{{ item.authors }}</p>
+    <p class="publication-year">{{ item.venue | escape }}</p>
+    <p class="research-links">
+      {% for link in item.links -%}
+        <a href="{{ link.url | escape }}">{{ link.label | escape }}</a>
+      {%- endfor %}
+    </p>
+  </div>
+</article>

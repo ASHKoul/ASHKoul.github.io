@@ -111,6 +111,10 @@
     }
     return html;
   }
+  if (typeof document === "undefined" && typeof module !== "undefined") {
+    module.exports = { frame, captions };
+    return;
+  }
   document.querySelectorAll(".paper-scene").forEach((el) => {
     const key = el.dataset.scene;
     if (!Object.hasOwn(captions, key)) return;

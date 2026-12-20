@@ -1,0 +1,140 @@
+[
+  {
+    "scene": "echo",
+    "category": "Preprints",
+    "title": "A Computationally Efficient Likelihood Approximation for Target Tracking in Time-Varying Multipath Channels",
+    "authors": "<strong>Ashwani Koul</strong>, Gustaf Hendeby, and Isaac Skog",
+    "venue": "arXiv preprint arXiv:2608.20206, 2026.",
+    "links": [
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2608.20206"
+      },
+      {
+        "label": "PDF",
+        "url": "https://arxiv.org/pdf/2608.20206"
+      }
+    ]
+  },
+  {
+    "scene": "channel",
+    "category": "Conference Papers",
+    "title": "Tracking Time-Varying Multipath Channels for Active Sonar Applications",
+    "authors": "<strong>Ashwani Koul</strong>, Gustaf Hendeby, and Isaac Skog",
+    "venue": "29th IEEE International Conference on Information Fusion (FUSION), 2026.",
+    "links": [
+      {
+        "label": "IEEE",
+        "url": "https://doi.org/10.23919/FUSION67272.2026.11726709"
+      },
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2602.15555"
+      }
+    ]
+  },
+  {
+    "scene": "range",
+    "category": "Conference Papers",
+    "title": "Performance Analysis of Communication Signals for Localization in Underwater Sensor Networks",
+    "authors": "<strong>Ashwani Koul</strong>, Gustaf Hendeby, and Isaac Skog",
+    "venue": "OCEANS 2025 - Great Lakes, Chicago, IL, USA.",
+    "links": [
+      {
+        "label": "IEEE",
+        "url": "https://ieeexplore.ieee.org/document/11245005"
+      }
+    ]
+  },
+  {
+    "scene": "clock",
+    "category": "Conference Papers",
+    "title": "Long-Term Evolution-Based Time Synchronization in Distributed Sensor Networks",
+    "authors": "G. H. William Nordström, Magnus Malmström, Niclas Granström, Patrik Hedström, <strong>A. Koul</strong>, and Gustaf Hendeby",
+    "venue": "Proceedings of the 28th IEEE International Conference on Information Fusion, Rio de Janeiro, Brazil, July 7-11, 2025.",
+    "links": [
+      {
+        "label": "IEEE",
+        "url": "https://ieeexplore.ieee.org/document/11124126"
+      }
+    ]
+  },
+  {
+    "scene": "residual",
+    "category": "Conference Papers",
+    "title": "Residual Data Vector Method of Underwater Acoustic Source Localization by a Three-Dimensional Array",
+    "authors": "G. V. Anand, <strong>A. Koul</strong>, S. Gurugopinath, and P. V. Nagesha",
+    "venue": "OCEANS 2022 - Chennai, Chennai, India.",
+    "links": [
+      {
+        "label": "IEEE",
+        "url": "https://ieeexplore.ieee.org/document/9775269"
+      }
+    ]
+  },
+  {
+    "scene": "speech",
+    "category": "Conference Papers",
+    "title": "Underwater Speech Intelligibility Improvement Between Submarine and Surface Station in a Compressed Sensing Framework",
+    "authors": "Gupta, A.<sup>*</sup>, <strong>Koul, A.</strong><sup>*</sup>, and Nathwani, K.",
+    "venue": "International Conference for Advancement in Technology (ICONAT), 2022.",
+    "links": [
+      {
+        "label": "IEEE",
+        "url": "https://ieeexplore.ieee.org/document/9726099"
+      }
+    ]
+  },
+  {
+    "scene": "separation",
+    "category": "Conference Papers",
+    "title": "Group Delay-Based Re-weighted Sparse Recovery Algorithms for Robust and High-Resolution Source Separation in a DOA Framework",
+    "authors": "Ali, M.<sup>*</sup>, <strong>Koul, A.</strong><sup>*</sup>, and Nathwani, K.",
+    "venue": "Interspeech, 2021.",
+    "links": [
+      {
+        "label": "Interspeech",
+        "url": "https://www.isca-archive.org/interspeech_2021/ali21_interspeech.html"
+      }
+    ]
+  },
+  {
+    "scene": "noise",
+    "category": "Conference Papers",
+    "title": "Differential Subspace Re-weighted Modelling for UWA Source Localization at Low SNRs",
+    "authors": "<strong>A. Koul</strong>, M. Ali, and K. Nathwani",
+    "venue": "OCEANS: San Diego - Porto, San Diego, CA, USA, 2021.",
+    "links": [
+      {
+        "label": "IEEE",
+        "url": "https://ieeexplore.ieee.org/document/9705716"
+      }
+    ]
+  },
+  {
+    "scene": "sparse",
+    "category": "Conference Papers",
+    "title": "Three-Dimensional Underwater Acoustic Source Localization by Sparse Signal Reconstruction Techniques",
+    "authors": "<strong>A. Koul</strong>, G. V. Anand, S. Gurugopinath, and K. Nathwani",
+    "venue": "International Conference on Signal Processing and Communications (SPCOM), Bangalore, India, 2020.",
+    "links": [
+      {
+        "label": "IEEE",
+        "url": "https://ieeexplore.ieee.org/document/9179579"
+      }
+    ]
+  },
+  {
+    "scene": "delay",
+    "category": "Journal Papers",
+    "title": "Significance of Group Delay Spectrum in Re-weighted Sparse Recovery Algorithms for DOA Estimation",
+    "authors": "Ali, M.<sup>*</sup>, <strong>Koul, A.</strong><sup>*</sup>, and Nathwani, K.",
+    "venue": "Digital Signal Processing, 2022.",
+    "links": [
+      {
+        "label": "Elsevier",
+        "url": "https://doi.org/10.1016/j.dsp.2022.103388"
+      }
+    ]
+  }
+]
