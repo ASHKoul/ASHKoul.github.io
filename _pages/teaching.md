@@ -26,4 +26,4 @@ calendar: false
 
 **IIT, Jammu**
 
-- Alish Gupta, *Underwater Speech Intelligibility Improvement* [2021].
+- Alisha Gupta, *Underwater Speech Intelligibility Improvement* [2021].
