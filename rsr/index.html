@@ -257,9 +257,10 @@
   </header>
 
   <article>
-    <p>Search by scientist or research title. Select a match to see its nine-dimensional evidence profile. Reviewed contributions have sources; a gap means the dimension is unassessed.</p>
+    <p>Find a researcher to explore their work and view a source-linked contribution profile.</p>
 <form id="rsr-search">
-<label for="name">Scientist or research title</label><br><input type="search" id="name" placeholder="e.g. John Snow or multipath" style="width:min(75%,32rem)" required> <button type="submit">Search</button>
+<label>Search by <select id="mode"><option value="authors">Scientist name</option>
+<option value="works">Research title</option></select></label><br><label for="name" id="queryLabel">Scientist name</label><br><input type="search" id="name" placeholder="e.g. Ashwani Koul" style="width:min(75%,32rem)" required> <button type="submit">Search</button>
 </form>
 <p id="status" role="status"></p>
 <select id="matches" aria-label="Scientist and research matches" style="max-width:100%" hidden></select>
@@ -315,12 +316,12 @@ function point(index,radius) {
 }
 function radar(scores) {
   const fig=el(out,'figure');
-  const svg=svgNode(fig,'svg',{viewBox:'0 0 480 375',role:'img','aria-label':'Nine numbered dimensions. Ratings listed in full below.'});
+  const svg=svgNode(fig,'svg',{viewBox:'-76 -12 632 402',role:'img','aria-label':'Nine numbered dimensions. Ratings listed in full below.'});
   for(let ring=1;ring<=4;ring++) svgNode(svg,'polygon',{points:dimensions.map((_,i)=>point(i,34*ring).join(',')).join(' '),fill:'none',stroke:'#c2d0c8'});
-  dimensions.forEach((_,i)=>{
+  dimensions.forEach((name,i)=>{
     const [x,y]=point(i,136),[lx,ly]=point(i,157);
     svgNode(svg,'line',{x1:240,y1:185,x2:x,y2:y,stroke:'#c2d0c8'});
-    svgNode(svg,'text',{x:lx,y:ly+5,'text-anchor':'middle',fill:'#304c45'}).textContent=i+1;
+    svgNode(svg,'text',{x:lx,y:ly+5,'text-anchor':'middle',fill:'currentColor','font-size':12,'text-anchor':lx>250?'start':lx<230?'end':'middle'}).textContent=['Understanding','Testing','Independent use','Lasting value','Public benefit','Access','Service','Correction','Credit'][i]+' '+(scores[i]?.[0]??'—');
   });
   dimensions.forEach((_,i)=>{
     if(!scores[i]) return;
@@ -332,14 +333,14 @@ function radar(scores) {
     }
     svgNode(svg,'circle',{cx:x,cy:y,r:5,fill:'#007566'});
   });
-  el(fig,'figcaption','Spokes follow the numbered evidence entries below. Rings mark 1-4. A gap means unrated.');
+  el(fig,'figcaption','Rings show levels 1–4. A dash marks an unassessed dimension.');
 }
 function profile(p) {
   out.replaceChildren();
   el(out,'h2',p.name);
   el(out,'p',p.scope);
   const count=Object.keys(p.scores).length;
-  el(out,'p',count+' of 9 dimensions assessed � Reviewed December 24, 2026');
+  el(out,'p',count+' of 9 dimensions assessed · Reviewed December 24, 2026');
   el(out,'p',p.analysis);
   references(out,p.sources);
   for(const [heading,body,sources] of p.events||[]){
@@ -356,50 +357,64 @@ function profile(p) {
   });
 }
 
-const select=document.querySelector('#matches'),form=document.querySelector('#rsr-search');
-let timer, choices=[];
-function options(items){
- choices=items;
- select.replaceChildren(new Option('Choose a match…',''));
- items.forEach((v,i)=>select.add(new Option(v.label,i)));
- select.hidden=!items.length;
+
+const select=document.querySelector('#matches'), mode=document.querySelector('#mode');
+const normalize=s=>s.toLowerCase().trim().replace(/\s+/g,' ');
+const paper1={title:'Channel Modeling for Target Detection, Localization, and Tracking in Underwater Environments',url:'https://doi.org/10.3384/9789181187199'};
+const paper2={title:'Tracking Time-Varying Multipath Channels for Active Sonar Applications',url:'https://doi.org/10.23919/FUSION67272.2026.11726709'};
+const snow={name:'John Snow',hint:'London physician · cholera investigation',review:records[0]};
+const koul={name:'Ashwani Koul',hint:'Linköping University · underwater acoustics',works:[paper1,paper2],
+ review:{name:'Ashwani Koul',scope:'Selected evidence: underwater acoustics research and master’s thesis supervision.',analysis:'The licentiate thesis examines how to model multipath channels for underwater detection and tracking. The publications page also documents a supervisory contribution.',sources:[[paper1.title,paper1.url]],scores:{6:[1,'The publications page identifies Koul as supervisor of an award-winning master’s thesis. The award belongs to the student.',[['Thesis supervision · publications page','https://ashkoul.github.io/publications/']]]}}};
+const people=[snow,koul];
+const titles=[{name:paper1.title,authors:[koul]}, {name:paper2.title,authors:[koul,{name:'Gustaf Hendeby',works:[paper2]},{name:'Isaac Skog',works:[paper2]}]}, {name:'On the Mode of Communication of Cholera',authors:[snow]}];
+let options=[], timer, sequence=0;
+function list(items,hint){options=items;select.replaceChildren(new Option(hint,''));for(const [i,v] of items.entries())select.add(new Option([v.name,v.hint].filter(Boolean).join(' · '),String(i)));select.hidden=!items.length;}
+async function json(url,signal){const r=await fetch(url,{signal});if(!r.ok)throw Error();return r.json();}
+function papers(items){if(!items?.length)return;el(out,'h3','Selected publications');const ul=el(out,'ul');for(const w of items)link(el(ul,'li'),w.title,w.url);}
+async function show(person,ticket){
+ out.replaceChildren();if(person.review){profile(person.review);}else{el(out,'h2',person.name);el(out,'p',person.hint||'Indexed researcher');el(out,'p','Contribution review pending. Scientific and societal ratings require attributed evidence.');}
+ papers(person.works);
+ if(person.openId){
+  link(out,'OpenAlex researcher record','https://openalex.org/'+person.openId);
+  try{
+    const data=await json('https://api.openalex.org/works?filter=author.id:'+person.openId+'&per_page=20&sort=publication_date:desc',request.signal);
+    if(ticket!==sequence)return;
+    const counts=new Map();
+    for(const w of data.results)if(w.publication_year)counts.set(w.publication_year,(counts.get(w.publication_year)||0)+1);
+    el(out,'h3','Recent indexed publications by year');
+    for(const [year,n] of [...counts].sort((a,b)=>a[0]-b[0])){const row=el(out,'div');el(row,'span',year+'  ');const bar=el(row,'meter');bar.max=Math.max(...counts.values());bar.value=n;el(row,'span','  '+n);}
+    papers(data.results.map(w=>({title:w.display_name,url:w.doi||w.id})));
+  }catch{if(ticket===sequence)el(out,'p','Publication details are unavailable. Open the researcher record above.');}
+  return;
 }
-const catalog=[
- {label:'John Snow · cholera investigation',title:'On the Mode of Communication of Cholera',review:true},
- {label:'Ashwani Koul · Channel Modeling for Target Detection, Localization, and Tracking in Underwater Environments',doi:'10.3384/9789181187199'},
- {label:'Ashwani Koul, Gustaf Hendeby and Isaac Skog · Tracking Time-Varying Multipath Channels for Active Sonar Applications',doi:'10.23919/FUSION67272.2026.11726709'}];
-function draw(){
- out.replaceChildren();
- const item=choices[select.value];
- if(!item)return;
- if(item.review){profile(records[0]);return;}
- el(out,'h2',item.label);link(out,'Publication record','https://doi.org/'+item.doi);
- el(out,'p','0 of 9 dimensions assessed. This publication has no reviewed contribution evidence in the catalog.');
- radar({});const list=el(out,'ol');dimensions.forEach(d=>el(list,'li',d+' — unrated'));
+if(!person.authorId)return;
+ link(out,'Open researcher record','https://www.semanticscholar.org/author/'+person.authorId);
+ try{const data=await json(api+'author/'+encodeURIComponent(person.authorId)+'/papers?fields=title,url,year&limit=50',request.signal);if(ticket!==sequence)return;
+ const years=new Map();for(const w of data.data)if(w.year)years.set(w.year,(years.get(w.year)||0)+1);
+ if(years.size){el(out,'h3','Publications by year');el(out,'p','Indexed sample of '+data.data.length+' papers.');const max=Math.max(...years.values());for(const [year,n] of [...years].sort((a,b)=>a[0]-b[0])){const row=el(out,'div');el(row,'span',year+'  ');const bar=el(row,'meter');bar.max=max;bar.value=n;el(row,'span','  '+n);}}
+ papers(data.data);}catch{if(ticket===sequence)el(out,'p','The publication index is temporarily unavailable. Use the researcher record above.');}
 }
 async function search(){
- request?.abort();request=new AbortController();const signal=request.signal;
- const query=input.value.trim().toLowerCase();out.replaceChildren();options([]);
- if(query.length<2){statusLine.textContent='Enter at least two characters.';return;}
- const local=catalog.filter(i=>(i.label+' '+(i.title||'')).toLowerCase().includes(query));
- options(local);statusLine.textContent='Looking for additional matches…';
- const retrieve=async key=>{
- const params=new URLSearchParams({[key]:query,rows:8,select:'DOI,title,author,published'});
- const r=await fetch('https://api.crossref.org/works?'+params,{signal});if(!r.ok)throw Error();
- return (await r.json()).message.items;};
- const responses=await Promise.allSettled([retrieve('query.author'),retrieve('query.title')]);if(signal.aborted)return;
- const items=[...local],seen=new Set(local.map(i=>i.doi));
- for(const response of responses){if(response.status!=='fulfilled')continue;
- for(const p of response.value){if(!p.DOI||seen.has(p.DOI))continue;seen.add(p.DOI);
- items.push({doi:p.DOI,label:[(p.title||[])[0]||p.DOI,(p.author||[]).slice(0,3).map(a=>[a.given,a.family].filter(Boolean).join(' ')).join(', '),p.published?.['date-parts']?.[0]?.[0]].filter(Boolean).join(' · ')});}}
- const selected=select.value;options(items);select.value=selected;
- statusLine.textContent=items.length+' matches.'+(responses.some(r=>r.status==='rejected')?' Live search partially or fully unavailable.':'');
+ clearTimeout(timer);request?.abort();request=new AbortController();const ticket=++sequence,signal=request.signal;
+ const term=normalize(input.value);out.replaceChildren();list([],'');statusLine.textContent='';if(term.length<2)return;
+ const authors=mode.value==='authors', prompt=authors?'Select a scientist':'Select a publication';
+ const local=(authors?people:titles).filter(v=>normalize(v.name).includes(term));list(local,prompt);statusLine.textContent='Searching…';
+ try{const params=new URLSearchParams({query:term,limit:10,fields:authors?'name,affiliations,paperCount':'title,year,authors'});const data=await json(api+(authors?'author':'paper')+'/search?'+params,signal);if(ticket!==sequence)return;
+ const hits=data.data.map(v=>authors?{name:v.name,authorId:v.authorId,hint:[...(v.affiliations||[]),v.paperCount+' indexed papers',v.authorId].join(' · ')}:{name:v.title,hint:String(v.year||''),authors:v.authors||[]});list([...local,...hits],prompt);statusLine.textContent=options.length+' matches.';}catch{
+ if(ticket!==sequence)return;
+ if(authors){try{
+ const indexed=await json('https://api.openalex.org/autocomplete/authors?'+new URLSearchParams({q:term}),signal);
+ if(ticket!==sequence)return;
+ const candidates=indexed.results.map(a=>({name:a.display_name,hint:a.hint||a.id,openId:a.id.split('/').pop()}));
+ list([...local,...candidates],prompt);statusLine.textContent=options.length+' matches.';return;
+ }catch{if(ticket!==sequence)return;}}
+ if(ticket===sequence)statusLine.textContent=local.length?'Showing saved matches. Live index unavailable.':'Live index unavailable. Try again shortly.';}
 }
-select.onchange=draw;
-input.oninput=()=>{clearTimeout(timer);request?.abort();out.replaceChildren();options([]);statusLine.textContent='';timer=setTimeout(search,350);};
-form.onsubmit=e=>{e.preventDefault();clearTimeout(timer);search();};
-})();
-</script>
+select.onchange=()=>{const v=options[select.value];if(!v)return;const ticket=++sequence;statusLine.textContent='';if(v.authors){out.replaceChildren();list(v.authors,'Select an author of this publication');statusLine.textContent=v.name;}else show(v,ticket);};
+input.oninput=()=>{clearTimeout(timer);sequence++;request?.abort();out.replaceChildren();list([],'');statusLine.textContent='';timer=setTimeout(search,350);};
+mode.onchange=()=>{document.querySelector('#queryLabel').textContent=mode.selectedOptions[0].text;input.placeholder=mode.value==='authors'?'e.g. Ashwani Koul':'e.g. multipath';search();};
+document.querySelector('#rsr-search').onsubmit=e=>{e.preventDefault();search();};
+})();</script>
 
   </article>
 
