@@ -1,0 +1,148 @@
+---
+layout: page
+title: RSR
+description: Explore the evidence for scientific and societal contributions.
+permalink: /rsr/
+nav: true
+nav_order: 2.5
+---
+<p>Search by scientist or research title. Select a match to see its nine-dimensional evidence profile. Reviewed contributions have sources; a gap means the dimension is unassessed.</p>
+<form id="rsr-search"><label for="name">Scientist or research title</label><br><input type="search" id="name" placeholder="e.g. John Snow or multipath" style="width:min(75%,32rem)" required> <button type="submit">Search</button></form>
+<p id="status" role="status"></p><select id="matches" aria-label="Scientist and research matches" style="max-width:100%" hidden></select>
+<section id="result" aria-live="polite"></section>
+<details><summary>How the metric works</summary>
+<p>For each dimension, assign the highest 0–4 criterion supported by attributable evidence. Testing uses the median across assessable papers among the five most recent eligible outputs. For claim scope, subtract a predeclared deduction from the median attribution rating and floor at zero. With five attributable papers, 0 to 5 distinct papers with verified overclaims incur deductions of 0, 0.5, 1, 2, 3 or 4 levels respectively. Smaller samples leave that spoke unrated.</p>
+<p>Coverage = assessed dimensions / 9. Radius = rating / 4. A missing value leaves a gap. These pilot ordinal ratings describe documented evidence within each review’s scope. The chart has no overall score.</p></details>
+<style>#result figure svg{width:100%;max-width:560px;height:auto}#result article{border-top:1px solid #aaa;padding:.75rem 0}#matches,#name{font:inherit;padding:.45rem}</style>
+<script>
+(()=>{
+// Store individual observations with the sources supporting that observation.
+const dimensions = ['Scientific understanding','Strength of testing','Independent use','Lasting value','Public benefit','Access and affordability','Service and giving','Response to correction','Credit and claim scope'];
+const cdc = ['CDC account of the investigation','https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5334a1.htm'];
+const teaching = ['CDC teaching text, Unit II, Tables II-1 and II-2','https://stacks.cdc.gov/view/cdc/11226/cdc_11226_DS1.pdf#page=21'];
+const review = ['Historical review of the water-company comparison','https://pmc.ncbi.nlm.nih.gov/articles/PMC7150208/'];
+const critique = ['Contemporary critique, republished by IJE','https://academic.oup.com/ije/article/42/6/1543/740472'];
+const records = [
+ {name:'John Snow',scope:'London physician, 1813-1858. Selected historical case study of the cholera investigation.',analysis:'The water-company comparison bears directly on how cholera spread. Removing a pump handle establishes a public decision. Estimating the number of cases that decision prevented requires a separate comparison.',sources:[teaching,cdc],scores:{
+  0:[3,'Different water supplies among nearby households helped distinguish competing explanations for transmission. Separate neighborhood characteristics remained a possible source of bias.',[review,critique]],
+  1:[3,'Snow investigated household suppliers and compared deaths per 10,000 houses. Differences in the composition of the groups limit the comparison.',[teaching,critique]],
+  3:[4,'The investigation continued to be used in professional epidemiology teaching and in retrospective scientific analysis across multiple periods.',[teaching,cdc,review]],
+  4:[1,'Community leaders removed the pump handle after Snow presented his evidence. This review verifies the action. Its sources do not quantify the deaths prevented against a credible comparison.',[cdc]]
+ }}];
+const out = document.querySelector('#result');
+const statusLine = document.querySelector('#status');
+const input = document.querySelector('#name');
+const api = 'https://api.semanticscholar.org/graph/v1/';
+let request;
+function el(parent,tag,text) {
+  const node=document.createElement(tag);
+  if(text!==undefined) node.textContent=text;
+  parent.append(node);
+  return node;
+}
+function link(parent,label,url) {
+  if(!/^https:\/\//i.test(url)) return;
+  const a=el(parent,'a',label);
+  a.href=url;
+}
+function references(parent,sources) {
+  const list=el(parent,'ul');
+  for(const [label,url] of sources) link(el(list,'li'),label,url);
+}
+function svgNode(parent,tag,attributes) {
+  const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attributes)) n.setAttribute(key,value);
+  parent.append(n);
+  return n;
+}
+function point(index,radius) {
+  const angle=index*2*Math.PI/dimensions.length-Math.PI/2;
+  return [240+radius*Math.cos(angle),185+radius*Math.sin(angle)];
+}
+function radar(scores) {
+  const fig=el(out,'figure');
+  const svg=svgNode(fig,'svg',{viewBox:'0 0 480 375',role:'img','aria-label':'Nine numbered dimensions. Ratings listed in full below.'});
+  for(let ring=1;ring<=4;ring++) svgNode(svg,'polygon',{points:dimensions.map((_,i)=>point(i,34*ring).join(',')).join(' '),fill:'none',stroke:'#c2d0c8'});
+  dimensions.forEach((_,i)=>{
+    const [x,y]=point(i,136),[lx,ly]=point(i,157);
+    svgNode(svg,'line',{x1:240,y1:185,x2:x,y2:y,stroke:'#c2d0c8'});
+    svgNode(svg,'text',{x:lx,y:ly+5,'text-anchor':'middle',fill:'#304c45'}).textContent=i+1;
+  });
+  dimensions.forEach((_,i)=>{
+    if(!scores[i]) return;
+    const [x,y]=point(i,34*scores[i][0]);
+    const next=(i+1)%dimensions.length;
+    if(scores[next]){
+      const [x2,y2]=point(next,34*scores[next][0]);
+      svgNode(svg,'line',{x1:x,y1:y,x2,y2,stroke:'#007566','stroke-width':3});
+    }
+    svgNode(svg,'circle',{cx:x,cy:y,r:5,fill:'#007566'});
+  });
+  el(fig,'figcaption','Spokes follow the numbered evidence entries below. Rings mark 1-4. A gap means unrated.');
+}
+function profile(p) {
+  out.replaceChildren();
+  el(out,'h2',p.name);
+  el(out,'p',p.scope);
+  const count=Object.keys(p.scores).length;
+  el(out,'p',count+' of 9 dimensions assessed � Reviewed December 24, 2026');
+  el(out,'p',p.analysis);
+  references(out,p.sources);
+  for(const [heading,body,sources] of p.events||[]){
+    const entry=el(out,'article');
+    el(entry,'h3',heading);el(entry,'p',body);references(entry,sources);
+  }
+  radar(p.scores);
+  dimensions.forEach((label,i)=>{
+    const rating=p.scores[i],entry=el(out,'article');
+    el(entry,'h3',(i+1)+'. '+label);
+    el(entry,'span',rating?rating[0]+' / 4':'Unrated').className='value';
+    if(rating){el(entry,'p',rating[1]);references(entry,rating[2]);}
+    else el(entry,'p','Insufficient reviewed evidence in this profile.');
+  });
+}
+
+const select=document.querySelector('#matches'),form=document.querySelector('#rsr-search');
+let timer, choices=[];
+function options(items){
+ choices=items;
+ select.replaceChildren(new Option('Choose a match…',''));
+ items.forEach((v,i)=>select.add(new Option(v.label,i)));
+ select.hidden=!items.length;
+}
+const catalog=[
+ {label:'John Snow · cholera investigation',title:'On the Mode of Communication of Cholera',review:true},
+ {label:'Ashwani Koul · Channel Modeling for Target Detection, Localization, and Tracking in Underwater Environments',doi:'10.3384/9789181187199'},
+ {label:'Ashwani Koul, Gustaf Hendeby and Isaac Skog · Tracking Time-Varying Multipath Channels for Active Sonar Applications',doi:'10.23919/FUSION67272.2026.11726709'}];
+function draw(){
+ out.replaceChildren();
+ const item=choices[select.value];
+ if(!item)return;
+ if(item.review){profile(records[0]);return;}
+ el(out,'h2',item.label);link(out,'Publication record','https://doi.org/'+item.doi);
+ el(out,'p','0 of 9 dimensions assessed. This publication has no reviewed contribution evidence in the catalog.');
+ radar({});const list=el(out,'ol');dimensions.forEach(d=>el(list,'li',d+' — unrated'));
+}
+async function search(){
+ request?.abort();request=new AbortController();const signal=request.signal;
+ const query=input.value.trim().toLowerCase();out.replaceChildren();options([]);
+ if(query.length<2){statusLine.textContent='Enter at least two characters.';return;}
+ const local=catalog.filter(i=>(i.label+' '+(i.title||'')).toLowerCase().includes(query));
+ options(local);statusLine.textContent='Looking for additional matches…';
+ const retrieve=async key=>{
+ const params=new URLSearchParams({[key]:query,rows:8,select:'DOI,title,author,published'});
+ const r=await fetch('https://api.crossref.org/works?'+params,{signal});if(!r.ok)throw Error();
+ return (await r.json()).message.items;};
+ const responses=await Promise.allSettled([retrieve('query.author'),retrieve('query.title')]);if(signal.aborted)return;
+ const items=[...local],seen=new Set(local.map(i=>i.doi));
+ for(const response of responses){if(response.status!=='fulfilled')continue;
+ for(const p of response.value){if(!p.DOI||seen.has(p.DOI))continue;seen.add(p.DOI);
+ items.push({doi:p.DOI,label:[(p.title||[])[0]||p.DOI,(p.author||[]).slice(0,3).map(a=>[a.given,a.family].filter(Boolean).join(' ')).join(', '),p.published?.['date-parts']?.[0]?.[0]].filter(Boolean).join(' · ')});}}
+ const selected=select.value;options(items);select.value=selected;
+ statusLine.textContent=items.length+' matches.'+(responses.some(r=>r.status==='rejected')?' Live search partially or fully unavailable.':'');
+}
+select.onchange=draw;
+input.oninput=()=>{clearTimeout(timer);request?.abort();out.replaceChildren();options([]);statusLine.textContent='';timer=setTimeout(search,350);};
+form.onsubmit=e=>{e.preventDefault();clearTimeout(timer);search();};
+})();
+</script>
