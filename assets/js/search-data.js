@@ -16,13 +16,6 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/publications/";
           },
-        },{id: "nav-rsr",
-          title: "RSR",
-          description: "Explore the evidence for scientific and societal contributions.",
-          section: "Navigation",
-          handler: () => {
-            window.location.href = "/rsr/";
-          },
         },{id: "nav-academic-service",
           title: "Academic Service",
           description: "Reviewing and professional service",
