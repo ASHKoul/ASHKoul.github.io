@@ -12,7 +12,8 @@ nav_order: 2.5
 <section id="result" aria-live="polite"></section>
 <details><summary>How the metric works</summary>
 <p>For each dimension, assign the highest 0–4 criterion supported by attributable evidence. Testing uses the median across assessable papers among the five most recent eligible outputs. For claim scope, subtract a predeclared deduction from the median attribution rating and floor at zero. With five attributable papers, 0 to 5 distinct papers with verified overclaims incur deductions of 0, 0.5, 1, 2, 3 or 4 levels respectively. Smaller samples leave that spoke unrated.</p>
-<p>Coverage = assessed dimensions / 9. Radius = rating / 4. A missing value leaves a gap. These pilot ordinal ratings describe documented evidence within each review’s scope. The chart has no overall score.</p></details>
+<p>Coverage = assessed dimensions / 9. Radius = rating / 4. A missing value leaves a gap. These pilot ordinal ratings describe documented evidence within each review’s scope. The chart has no overall score.</p><p><strong>Publication indicators (pilot).</strong> For up to five distinct works in the order returned or listed, check the exact DOI against Crossref. Keep missing records in the coverage denominator. At UTC year Y, annualized citation reach for a paper is c / (Y − publication year + 1), using Crossref’s indexed citation count c. A paper with a linked retraction notice contributes zero to adjusted reach. Average across assessable papers to obtain m, then display 4m/(m+1) on the chart. One citation per publication-year maps to 2/4. This display scale is a design choice and fields differ in citation practice.</p>
+<p>The notice-free share is 4 × (checked papers without a linked retraction notice / checked papers). The table shows the denominator and notice links. An unresolved reinstatement leaves that paper unassessed. A notice concerns the paper. Evidence of who initiated a correction, why it occurred and how an author responded belongs in the separate reviewed assessment. Public benefit requires evidence of beneficiary outcomes.</p></details>
 <style>#result figure svg{width:100%;max-width:560px;height:auto}#result article{border-top:1px solid #aaa;padding:.75rem 0}#matches,#name{font:inherit;padding:.45rem}</style>
 <script>
 (()=>{
@@ -55,23 +56,24 @@ function svgNode(parent,tag,attributes) {
   parent.append(n);
   return n;
 }
+const axisLabels=['Understanding','Testing','Independent use','Lasting value','Public benefit','Access','Service','Correction','Credit','Citation reach','Notice-free share'];
 function point(index,radius) {
-  const angle=index*2*Math.PI/dimensions.length-Math.PI/2;
+  const angle=index*2*Math.PI/axisLabels.length-Math.PI/2;
   return [240+radius*Math.cos(angle),185+radius*Math.sin(angle)];
 }
 function radar(scores) {
   const fig=el(out,'figure');
-  const svg=svgNode(fig,'svg',{viewBox:'-76 -12 632 402',role:'img','aria-label':'Nine numbered dimensions. Ratings listed in full below.'});
-  for(let ring=1;ring<=4;ring++) svgNode(svg,'polygon',{points:dimensions.map((_,i)=>point(i,34*ring).join(',')).join(' '),fill:'none',stroke:'#c2d0c8'});
-  dimensions.forEach((name,i)=>{
+  const svg=svgNode(fig,'svg',{viewBox:'-76 -12 632 402',role:'img','aria-label':'Nine reviewed dimensions and two publication indicators. Values listed below.'});
+  for(let ring=1;ring<=4;ring++) svgNode(svg,'polygon',{points:axisLabels.map((_,i)=>point(i,34*ring).join(',')).join(' '),fill:'none',stroke:'#c2d0c8'});
+  axisLabels.forEach((name,i)=>{
     const [x,y]=point(i,136),[lx,ly]=point(i,157);
     svgNode(svg,'line',{x1:240,y1:185,x2:x,y2:y,stroke:'#c2d0c8'});
-    svgNode(svg,'text',{x:lx,y:ly+5,'text-anchor':'middle',fill:'currentColor','font-size':12,'text-anchor':lx>250?'start':lx<230?'end':'middle'}).textContent=['Understanding','Testing','Independent use','Lasting value','Public benefit','Access','Service','Correction','Credit'][i]+' '+(scores[i]?.[0]??'—');
+    svgNode(svg,'text',{x:lx,y:ly+5,'text-anchor':'middle',fill:'currentColor','font-size':12,'text-anchor':lx>250?'start':lx<230?'end':'middle'}).textContent=axisLabels[i]+' '+(scores[i]?.[0]??'—');
   });
-  dimensions.forEach((_,i)=>{
+  axisLabels.forEach((_,i)=>{
     if(!scores[i]) return;
     const [x,y]=point(i,34*scores[i][0]);
-    const next=(i+1)%dimensions.length;
+    const next=(i+1)%axisLabels.length;
     if(scores[next]){
       const [x2,y2]=point(next,34*scores[next][0]);
       svgNode(svg,'line',{x1:x,y1:y,x2,y2,stroke:'#007566','stroke-width':3});
@@ -79,6 +81,7 @@ function radar(scores) {
     svgNode(svg,'circle',{cx:x,cy:y,r:5,fill:'#007566'});
   });
   el(fig,'figcaption','Rings show levels 1–4. A dash marks an unassessed dimension.');
+  return fig;
 }
 function profile(p) {
   out.replaceChildren();
@@ -92,7 +95,7 @@ function profile(p) {
     const entry=el(out,'article');
     el(entry,'h3',heading);el(entry,'p',body);references(entry,sources);
   }
-  radar(p.scores);
+
   dimensions.forEach((label,i)=>{
     const rating=p.scores[i],entry=el(out,'article');
     el(entry,'h3',(i+1)+'. '+label);
@@ -116,14 +119,69 @@ let options=[], timer, sequence=0;
 function list(items,hint){options=items;select.replaceChildren(new Option(hint,''));for(const [i,v] of items.entries())select.add(new Option([v.name,v.hint].filter(Boolean).join(' · '),String(i)));select.hidden=!items.length;}
 async function json(url,signal){const r=await fetch(url,{signal});if(!r.ok)throw Error();return r.json();}
 function papers(items){if(!items?.length)return;el(out,'h3','Selected publications');const ul=el(out,'ul');for(const w of items)link(el(ul,'li'),w.title,w.url);}
+function workDoi(w) {
+  return (w.externalIds?.DOI || w.doi || (w.url?.startsWith('https://doi.org/') ? w.url : '')).replace(/^https?:\/\/doi\.org\//i,'').trim().toLowerCase();
+}
+async function assessWorks(items, panel, chart, scores, signal) {
+  const unique=new Map();
+  for(const w of items){const key=workDoi(w)||w.paperId||w.id||w.title;if(key&&!unique.has(key))unique.set(key,w);}
+  const sample=[...unique.values()].slice(0,5);
+  if(!sample.length){panel.textContent='Publication indicators unavailable: no sampled works.';return;}
+  panel.textContent='Checking publication records…';
+  const year=new Date().getUTCFullYear();
+  const rows=[];
+  for(const w of sample){
+    if(signal.aborted || !panel.isConnected)return;
+    const doi=workDoi(w), row={title:w.title||w.display_name,doi};
+    rows.push(row);
+    if(!doi)continue;
+    const params=new URLSearchParams({filter:'updates:'+doi,rows:'100'});
+    row.source='https://api.crossref.org/works?'+params;
+    try{
+      const [work,updates]=await Promise.all([json('https://api.crossref.org/works/'+encodeURIComponent(doi),signal),json(row.source,signal)]);
+      const record=work.message, results=updates.message;
+      if(record.DOI?.toLowerCase()!==doi || results.items.length!==results['total-results'])continue;
+      const notices=results.items.flatMap(item=>(item['update-to']||[]).filter(u=>u.DOI?.toLowerCase()===doi).map(u=>({type:u.type,id:item.DOI})));
+      row.notices=notices.filter(n=>n.type==='retraction');
+      if(notices.some(n=>/reinstat|retract.and.replac/i.test(n.type)))continue;
+      row.flag=Number(row.notices.length>0);
+      row.c=record['is-referenced-by-count'];row.y=record.published?.['date-parts']?.[0]?.[0];
+      if(Number.isInteger(row.c)&&row.c>=0&&Number.isInteger(row.y)&&row.y>0&&row.y<=year)row.rate=(1-row.flag)*row.c/(year-row.y+1);
+    }catch{if(signal.aborted)return;}
+  }
+  if(!panel.isConnected||signal.aborted)return;
+  panel.replaceChildren();
+  const checked=rows.filter(r=>r.flag!==undefined), rates=rows.filter(r=>r.rate!==undefined);
+  const flags=checked.reduce((sum,r)=>sum+r.flag,0);
+  const mean=rates.length?rates.reduce((sum,r)=>sum+r.rate,0)/rates.length:null;
+  const extended={...scores};
+  if(mean!==null)extended[9]=[+(4*mean/(mean+1)).toFixed(2)];
+  if(checked.length)extended[10]=[+(4*(1-flags/checked.length)).toFixed(2)];
+  chart.replaceWith(radar(extended));
+  el(panel,'h3','Publication indicators');
+  el(panel,'p','Citation reach: '+(extended[9]?extended[9][0]+' / 4 (adjusted mean '+mean.toFixed(2)+' citations per publication-year)':'unrated')+'. Coverage '+rates.length+'/'+rows.length+'.');
+  el(panel,'p','Notice-free share: '+(extended[10]?extended[10][0]+' / 4':'unrated')+'. '+flags+' flagged among '+checked.length+' checked. Sample size '+rows.length+'. Checked '+new Date().toISOString().slice(0,10)+'.');
+  const list=el(panel,'ul');
+  for(const r of rows){
+    const li=el(list,'li');if(r.doi)link(li,r.title,'https://doi.org/'+r.doi);else el(li,'span',r.title);
+    el(li,'span',' · '+(r.flag===undefined?'status unknown':r.flag?'linked retraction':'no linked retraction found')+(r.rate!==undefined?' · '+r.c+' citations, '+r.y+' · adjusted rate '+r.rate.toFixed(2):''));
+    if(r.source){el(li,'span',' · ');link(li,'Check update records',r.source);}
+    for(const n of r.notices||[]){el(li,'span',' · ');link(li,'Retraction notice','https://doi.org/'+n.id);}
+  }
+}
 async function show(person,ticket){
  out.replaceChildren();if(person.review){profile(person.review);}else{el(out,'h2',person.name);el(out,'p',person.hint||'Indexed researcher');el(out,'p','Contribution review pending. Scientific and societal ratings require attributed evidence.');}
+ const scores=person.review?.scores||{}, chart=radar(scores), panel=el(out,'section');
+ const assess=items=>assessWorks(items,panel,chart,scores,request.signal);
+ panel.textContent='Publication indicators unavailable until records are loaded.';
+ if(!person.authorId&&!person.openId)assess(person.works||[]);
  papers(person.works);
  if(person.openId){
   link(out,'OpenAlex researcher record','https://openalex.org/'+person.openId);
   try{
-    const data=await json('https://api.openalex.org/works?filter=author.id:'+person.openId+'&per_page=20&sort=publication_date:desc',request.signal);
+    const data=await json('https://api.openalex.org/works?filter=author.id:'+person.openId+'&include_pulled=true&per_page=20&sort=publication_date:desc',request.signal);
     if(ticket!==sequence)return;
+    assess(data.results);
     const counts=new Map();
     for(const w of data.results)if(w.publication_year)counts.set(w.publication_year,(counts.get(w.publication_year)||0)+1);
     el(out,'h3','Recent indexed publications by year');
@@ -134,7 +192,8 @@ async function show(person,ticket){
 }
 if(!person.authorId)return;
  link(out,'Open researcher record','https://www.semanticscholar.org/author/'+person.authorId);
- try{const data=await json(api+'author/'+encodeURIComponent(person.authorId)+'/papers?fields=title,url,year&limit=50',request.signal);if(ticket!==sequence)return;
+ try{const data=await json(api+'author/'+encodeURIComponent(person.authorId)+'/papers?fields=title,url,year,externalIds&limit=50',request.signal);if(ticket!==sequence)return;
+ assess(data.data);
  const years=new Map();for(const w of data.data)if(w.year)years.set(w.year,(years.get(w.year)||0)+1);
  if(years.size){el(out,'h3','Publications by year');el(out,'p','Indexed sample of '+data.data.length+' papers.');const max=Math.max(...years.values());for(const [year,n] of [...years].sort((a,b)=>a[0]-b[0])){const row=el(out,'div');el(row,'span',year+'  ');const bar=el(row,'meter');bar.max=max;bar.value=n;el(row,'span','  '+n);}}
  papers(data.data);}catch{if(ticket===sequence)el(out,'p','The publication index is temporarily unavailable. Use the researcher record above.');}
@@ -160,3 +219,4 @@ input.oninput=()=>{clearTimeout(timer);sequence++;request?.abort();out.replaceCh
 mode.onchange=()=>{document.querySelector('#queryLabel').textContent=mode.selectedOptions[0].text;input.placeholder=mode.value==='authors'?'e.g. Ashwani Koul':'e.g. multipath';search();};
 document.querySelector('#rsr-search').onsubmit=e=>{e.preventDefault();search();};
 })();</script>
+
